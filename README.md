@@ -1,63 +1,119 @@
-# HA Card Template
+# Desk Height Card
 
-![Illustrative preview of the example card](docs/preview.svg)
+A card for motorized sit/stand desks in Home Assistant: live height, a small desk drawing that rises and lowers with it, Up / Stop / Down buttons and height presets. No dependencies, one JavaScript file, a visual editor included.
 
-Reusable starter for Home Assistant Lovelace custom cards. **This repository is a development template, not a finished card for the HACS catalog.**
+It works with the entities Home Assistant already creates for a desk: a `cover` (open, close, stop, set position), a height `sensor` and, optionally, a "moving" and a "connection" binary sensor. That covers the core `idasen_desk` integration as well as ESPHome desk controllers. The height sensor can report meters, centimeters, millimeters, inches or feet; the card converts it for you, so no helper sensor is needed.
 
-## Features
-- Minimal working custom card and visual editor with entity selection, accent color and name visibility.
-- Seven languages: English, Spanish, Portuguese, French, German, Italian and Dutch.
-- Responsive styling using Home Assistant theme variables, HTML escaping and safe unavailable states.
-- `hacs.json`, HACS validation workflow, Node.js syntax and smoke tests.
-- `main` for reviewed code; `develop` for changes.
+![Desk Height Card](https://raw.githubusercontent.com/JUDESTRAHM/lovelace-desk-height-card/main/screenshot.png)
 
-## Create a new card
-1. Click **Use this template** (repository owner must enable **Template repository** in Settings).
-2. Follow [New project checklist](docs/NEW_PROJECT.md) to rename the card, editor, resource and tests.
-3. Replace sample functionality, customize the editor, document the configuration and test on Home Assistant.
-4. Validate using `node --check ha-card-template.js` and `node --test tests/card.test.cjs`.
-5. Publish a release and request inclusion in HACS **only for the finished, validated project**.
+_The screenshot is rendered from a mocked `hass` object in a test page (see `test/`). This card has not been tested against a real desk or a real Home Assistant install yet; please report anything that differs._
 
-### Example configuration
+## Install
+
+HACS: open HACS, search for "Desk Height Card" under Frontend, download, reload the browser.
+
+Manual: copy `desk-height-card.js` to `config/www/`, then add a dashboard resource `/local/desk-height-card.js` of type `JavaScript module`.
+
+## Use
+
+Add the card from the card picker ("Desk Height Card") or in YAML:
+
 ```yaml
-type: custom:ha-card-template
-entity: sensor.example
-accent: "#00a6d6"
-show_name: true
+type: custom:desk-height-card
+desk: cover.desk
+height_sensor: sensor.desk_height
+moving_sensor: binary_sensor.desk_moving
+connection_sensor: binary_sensor.desk_connection
+min_height: 62
+max_height: 127
+presets:
+  - label: Sit
+    target: 76
+  - label: Stand
+    target: 108
 ```
-Load `ha-card-template.js` as a Lovelace JavaScript module before using the example card. No user-specific entities or credentials are included.
 
-## Scope
-The editor and sample entity card are functional starting points, **not** a complete block-based card builder. Reuse architectural patterns rather than copying XPeng/Snapmaker hardware-specific behavior. A future universal card is a separate project.
+| Key | Description |
+| --- | --- |
+| `desk` | Required. The desk's `cover.*` entity. Up, Stop and Down call `cover.open_cover`, `cover.stop_cover` and `cover.close_cover`. |
+| `name` | Title. Defaults to the entity name; use `" "` to hide it. |
+| `height_sensor` | Sensor with the current height. Its unit (`m`, `cm`, `mm`, `in`, `ft`) is read from the sensor. Without it, the height is estimated from the cover position and `min_height` / `max_height`. |
+| `moving_sensor` | Optional binary sensor; on shows a "Moving" badge. The cover states `opening` / `closing` show "Raising" / "Lowering". |
+| `connection_sensor` | Optional binary sensor; off (or an unavailable cover) shows "Disconnected" and disables the buttons. |
+| `min_height`, `max_height` | Lowest and highest height of your desk in centimeters (the height at cover position 0 % and 100 %). Needed for presets with `target`, the range line and the drawing. |
+| `presets` | Up to 8 buttons. Each has `label` plus either `target` (a height in cm, converted to a cover position between `min_height` and `max_height`) or `position` (0-100, sent as is). The preset whose height is within 1 cm of the current one is highlighted. |
+| `unit` | `auto` (default, follows your unit system), `cm` or `in`. Only changes what is shown; config values stay in cm. |
+| `height_offset` | Centimeters added to the sensor reading, for example when you set a custom desktop offset in the integration. Default `0`. |
 
----
+Presets are edited in YAML; the visual editor covers the other options and keeps your presets.
 
-# Plantilla de tarjetas Home Assistant
+Presets move the desk with `cover.set_cover_position`, so they are only as exact as your desk's integration is. If the integration maps position 0-100 differently from your `min_height` / `max_height`, use `position` for the presets instead.
 
-Base reutilizable para desarrollar tarjetas personalizadas de Lovelace. **Este repositorio es una plantilla de desarrollo, no una tarjeta terminada para el catálogo de HACS.**
+## Example dashboard
 
-## Funciones
-- Tarjeta mínima y editor visual con selección de entidad, color de acento y visibilidad del nombre.
-- Siete idiomas: inglés, español, portugués, francés, alemán, italiano y neerlandés.
-- Diseño adaptable mediante variables de tema de Home Assistant, escape de HTML y gestión de estados no disponibles.
-- Configuración `hacs.json`, validación HACS, pruebas sintácticas y pruebas básicas Node.js.
-- Rama `main` para código revisado y `develop` para desarrollo.
+A small sample view you can paste into the raw configuration editor (replace the placeholder entity ids with your own):
 
-## Crear una tarjeta nueva
-1. Pulsa **Use this template** (el propietario debe activar **Template repository** en Settings).
-2. Sigue la [lista de nuevo proyecto](docs/NEW_PROJECT.md) para renombrar tarjeta, editor, recurso y pruebas.
-3. Sustituye la lógica de ejemplo, personaliza el editor, documenta las opciones y prueba en Home Assistant.
-4. Ejecuta `node --check ha-card-template.js` y `node --test tests/card.test.cjs`.
-5. Publica una Release y solicita la inclusión en HACS **solo cuando el proyecto nuevo esté terminado y validado**.
-
-### Configuración de ejemplo
 ```yaml
-type: custom:ha-card-template
-entity: sensor.example
-accent: "#00a6d6"
-show_name: true
+title: Office
+path: office
+type: sections
+max_columns: 1
+sections:
+  - type: grid
+    cards:
+      - type: custom:desk-height-card
+        desk: cover.desk
+        height_sensor: sensor.desk_height
+        min_height: 62
+        max_height: 127
+        presets:
+          - label: Sit
+            target: 76
+          - label: Stand
+            target: 108
+      - type: grid
+        columns: 2
+        square: false
+        cards:
+          - type: tile
+            entity: light.office
+          - type: tile
+            entity: climate.thermostat
+          - type: tile
+            entity: cover.garage_door
+          - type: tile
+            entity: lock.front_door
 ```
-Antes de usarla, añade `ha-card-template.js` como recurso JavaScript de Lovelace. No se incluyen entidades ni credenciales personales.
 
-## Alcance
-El editor y la tarjeta de ejemplo son puntos de partida funcionales, **no** un constructor completo de bloques. La futura tarjeta universal será un proyecto independiente.
+8 more ready-made views (living room, bedroom, kitchen, cameras, security, energy, mobile) are in the Home Dashboard Layout Pack ($9): https://dashpack.judestrahm.workers.dev/
+
+## Coming from `custom:linak-desk-card`
+
+That card (`IhorSyerkov/linak-desk-card`) has not had a release since 2023. It was written for an ESPHome desk controller project that has since been archived, and it was never updated for Home Assistant's own desk integration (its issue #26 asks for this; #31 reports a wrong height). This card is an independent rewrite that reuses the same option names, so most configs work after changing the card type:
+
+1. Change `type: custom:linak-desk-card` to `type: custom:desk-height-card`.
+2. Remove the old resource (or uninstall it in HACS) and install this one.
+3. Renamed or changed options:
+
+| Old option | Here |
+| --- | --- |
+| `desk` | `desk` (same) |
+| `height_sensor`, `moving_sensor`, `connection_sensor` | same names, all optional now; the height unit is read from the sensor |
+| `min_height`, `max_height` | same names, in cm |
+| `presets` with `label` and `target` | same, plus `position` as an alternative |
+| `name` | `name` (same) |
+| _(none)_ | new: `unit`, `height_offset` |
+
+4. Check the layout: this card is a similar but not pixel-identical design, and the drawing is new.
+
+This project is not affiliated with the author of that card or with any desk maker.
+
+## Development
+
+```
+npm install
+npm test        # jsdom tests against a mocked hass
+npm run screenshot
+```
+
+MIT licensed.
