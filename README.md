@@ -87,6 +87,8 @@ sections:
 
 8 more ready-made views (living room, bedroom, kitchen, cameras, security, energy, mobile) are in the Home Dashboard Layout Pack ($9): https://dashpack.judestrahm.workers.dev/
 
+Free dashboard guides with copy-paste YAML: https://dashpack.judestrahm.workers.dev/guides/
+
 ## Coming from `custom:linak-desk-card`
 
 That card (`IhorSyerkov/linak-desk-card`) has not had a release since 2023. It was written for an ESPHome desk controller project that has since been archived, and it was never updated for Home Assistant's own desk integration (its issue #26 asks for this; #31 reports a wrong height). This card is an independent rewrite that reuses the same option names, so most configs work after changing the card type:
@@ -122,6 +124,8 @@ This project is not affiliated with the author of that card or with any desk mak
 - [lovelace-light-controls-row](https://github.com/JUDESTRAHM/lovelace-light-controls-row): Home Assistant entities-card row for lights: toggle, brightness, color temperature, color sliders, picker and buttons (HACS custom repository; default listing pending)
 - [lovelace-media-shelf-card](https://github.com/JUDESTRAHM/lovelace-media-shelf-card): Home Assistant card: browse playlists or albums of a media player as a cover grid, pick the speaker, tap to play (HACS custom repository; default listing pending)
 - [lovelace-light-popup-sheet-card](https://github.com/JUDESTRAHM/lovelace-light-popup-sheet-card): Home Assistant light tile that opens a full-screen sheet with a big brightness slider and action buttons. Replaces the unmaintained light-popup-card (HACS custom repository; default listing pending)
+- [Card Gate](https://github.com/JUDESTRAHM/lovelace-card-gate): put any card behind a password or confirm tap.
+- [Radio Picker Card](https://github.com/JUDESTRAHM/lovelace-radio-picker-card): radio station picker.
 
 ## Development
 
