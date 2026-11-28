@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8">
+<style>
+:root{--primary-text-color:#e1e1e1;--secondary-text-color:#9b9b9b;--primary-color:#03a9f4;--card-background-color:#1c1c1c;--divider-color:#444;--secondary-background-color:#2a2a2a}
+body{margin:0;padding:24px;background:#111;font-family:Roboto,-apple-system,Helvetica,Arial,sans-serif;width:420px}
+desk-height-card{margin-bottom:14px}
+</style>
+<body><desk-height-card id="c"></desk-height-card><br><desk-height-card id="d"></desk-height-card>
+<script>
+// Test harness only: stand-in for ha-card, which Home Assistant provides.
+customElements.define("ha-card",class extends HTMLElement{constructor(){super();this.style.cssText="display:block;background:#1c1c1c;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.5);color:#e1e1e1"}});
+</script>
+<script type="module">
+import {mockHass} from "./fixtures.mjs";
+import "../desk-height-card.js";
+const h=mockHass();
+h.states["sensor.desk_height"].state="1.08";
+h.states["cover.sit"]={state:"closing",attributes:{friendly_name:"Studio desk",current_position:22}};
+h.states["sensor.sit_h"]={state:"0.76",attributes:{unit_of_measurement:"m"}};
+h.states["binary_sensor.sit_moving"]={state:"on",attributes:{}};
+const cfg={min_height:62,max_height:127,presets:[{label:"Sit",target:76},{label:"Stand",target:108},{label:"Perch",target:92}]};
+const a=document.getElementById("c"), b=document.getElementById("d");
+a.setConfig({desk:"cover.desk",height_sensor:"sensor.desk_height",...cfg});
+b.setConfig({desk:"cover.sit",height_sensor:"sensor.sit_h",moving_sensor:"binary_sensor.sit_moving",unit:"in",...cfg});
+a.hass=h; b.hass=h;
+setTimeout(()=>document.title="ready",200);
+</script>
